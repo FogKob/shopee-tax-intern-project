@@ -1,12 +1,14 @@
 // src/Dashboard.jsx
-import { auth, db } from './firebase';
+import { auth, db } from '../firebase';
 import { signOut } from 'firebase/auth';
 import { collection, getDocs, addDoc, query, where, deleteDoc, doc } from 'firebase/firestore';
 import { useState, useEffect, useRef } from 'react';
 import Papa from 'papaparse';
 
-import SalesCharts from './SalesCharts';
-import OrdersTable from './OrdersTable';
+import OrdersTable from "../components/OrdersTable";
+import SalesCharts from "../components/SalesCharts";
+import { calculateDashboardSummary, formatCurrency } from '../utils/taxCalculator';
+import SummaryCards from "../components/SummaryCards";
 
 const Dashboard = ({ user }) => {
   const [taxData, setTaxData] = useState([]);
@@ -35,6 +37,7 @@ const Dashboard = ({ user }) => {
         const formattedOrders = results.data.map((row, index) => {
           let cleanOrderId = (row["หมายเลขคำสั่งซื้อ"] || "-").replace(/[^a-zA-Z0-9]/g, '');
           return {
+            ...row, // <--- 🦸‍♂️ พระเอกของเรา! สั่งให้ก๊อปปี้ข้อมูลทุกคอลัมน์ของ Shopee ติดมาด้วย
             id: `preview-${index}`,
             orderDate: row["วันที่ทำการสั่งซื้อ"] || "-", orderId: cleanOrderId,
             status: row["สถานะการสั่งซื้อ"] || "-", shippingOption: row["ตัวเลือกการจัดส่ง"] || "-"
@@ -94,6 +97,9 @@ const Dashboard = ({ user }) => {
 
 
   const handleLogout = async () => { await signOut(auth); };
+
+  // นำข้อมูล taxData ทั้งหมดมาเข้าสูตรคำนวณ
+  const summary = calculateDashboardSummary(taxData);
 
   const filteredData = taxData.filter((item) => {
     if (searchTerm === "") return true;
@@ -175,7 +181,7 @@ const Dashboard = ({ user }) => {
       {/* ===== MAIN CONTENT ===== */}
       <div className="max-w-screen-xl mx-auto px-6 py-8">
 
-        {/* Preview banner */}
+        {/* แถบแจ้งเตือนโหมดพรีวิว (โชว์ตลอดถ้ายังไม่ได้กดเซฟ) */}
         {isPreviewMode && (
           <div className="mb-6 flex items-center gap-3 bg-amber-50 border border-amber-200 rounded-2xl px-5 py-4">
             <span className="text-2xl">👁️</span>
@@ -186,19 +192,29 @@ const Dashboard = ({ user }) => {
           </div>
         )}
 
+        {/* 🌟 โซนแท็บ: Dashboard (มีกล่อง 3 สี + กราฟ) */}
         {activeTab === "chart" && !isPreviewMode && taxData.length > 0 && (
-          <SalesCharts taxData={taxData} />
+          <>
+            <SummaryCards summary={summary} />
+            <SalesCharts taxData={taxData} />
+          </>
         )}
 
+        {/* 📋 โซนแท็บ: ตารางข้อมูล (มีที่อัปโหลดรูป + ตาราง) */}
         {activeTab === "table" && (
-          <OrdersTable
-            filteredData={filteredData} taxDataLength={taxData.length} isPreviewMode={isPreviewMode}
-            searchTerm={searchTerm} setSearchTerm={setSearchTerm} handleDeleteRow={handleDeleteRow}
-            handleDeleteAll={handleDeleteAll}
-            handleCancelPreview={handleCancelPreview} handleSaveToDatabase={handleSaveToDatabase}
-            handleUploadClick={() => fileInputRef.current.click()} handleFileChange={handleFileChange} fileInputRef={fileInputRef}
-          />
+          <>
+            
+            <div className="mt-6"></div> {/* เว้นระยะห่างนิดนึง */}
+            <OrdersTable
+              filteredData={filteredData} taxDataLength={taxData.length} isPreviewMode={isPreviewMode}
+              searchTerm={searchTerm} setSearchTerm={setSearchTerm} handleDeleteRow={handleDeleteRow}
+              handleDeleteAll={handleDeleteAll}
+              handleCancelPreview={handleCancelPreview} handleSaveToDatabase={handleSaveToDatabase}
+              handleUploadClick={() => fileInputRef.current.click()} handleFileChange={handleFileChange} fileInputRef={fileInputRef}
+            />
+          </>
         )}
+
       </div>
     </div>
   );

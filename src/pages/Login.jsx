@@ -1,5 +1,5 @@
 // src/Login.jsx
-import { auth, provider } from './firebase';
+import { auth, provider } from '../firebase';
 import { 
   signInWithPopup, 
   signInWithEmailAndPassword, 

@@ -1,5 +1,6 @@
-// src/OrdersTable.jsx
-import React from 'react';
+// src/components/OrdersTable.jsx
+import React, { useState } from 'react';
+import ReceiptModal from './ReceiptModal'; // 👈 นำเข้าไฟล์ใบเสร็จที่เราสร้างไว้
 
 const statusConfig = {
   "สำเร็จแล้ว": { bg: "#ECFDF5", color: "#059669", dot: "#10B981", label: "สำเร็จแล้ว" },
@@ -20,9 +21,13 @@ const StatusBadge = ({ status }) => {
 
 const OrdersTable = ({
   filteredData, isPreviewMode, searchTerm, setSearchTerm,
-  handleDeleteRow, handleDeleteAll, handleCancelPreview, handleSaveToDatabase, // 👈 เพิ่มตรงนี้
+  handleDeleteRow, handleDeleteAll, handleCancelPreview, handleSaveToDatabase,
   handleUploadClick, handleFileChange, fileInputRef, taxDataLength
 }) => {
+  
+  // 👈 State สำหรับเก็บข้อมูลออร์เดอร์ที่จะเอาไปโชว์ในใบเสร็จ
+  const [selectedOrder, setSelectedOrder] = useState(null);
+
   return (
     <div className="rounded-2xl overflow-hidden" style={{ boxShadow: "0 4px 24px rgba(0,0,0,0.06)", background: "white" }}>
 
@@ -81,14 +86,12 @@ const OrdersTable = ({
             </div>
           ) : (
             <div className="flex gap-2">
-              {/* 👇 เพิ่มปุ่มลบทั้งหมดตรงนี้ 👇 */}
               {taxDataLength > 0 && (
                 <button onClick={handleDeleteAll}
                   className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-red-600 bg-red-50 hover:bg-red-100 transition shadow-sm hover:shadow-md whitespace-nowrap">
                   🗑️ ลบทั้งหมด
                 </button>
               )}
-              {/* 👆 -------------------- 👆 */}
 
               <button onClick={handleUploadClick}
                 className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white transition shadow-sm hover:shadow-md hover:opacity-90 whitespace-nowrap"
@@ -143,16 +146,30 @@ const OrdersTable = ({
                   <td className="px-6 py-4">
                     <StatusBadge status={item.status} />
                   </td>
+                  
+                  {/* 👇 แก้ไขคอลัมน์จัดการ: เพิ่มปุ่มดูใบเสร็จคู่กับปุ่มลบ 👇 */}
                   <td className="px-6 py-4 text-center">
-                    <button
-                      onClick={() => handleDeleteRow(item.id)}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center mx-auto transition-all duration-150 text-gray-300 hover:text-red-500 hover:bg-red-50"
-                      title="ลบข้อมูลนี้">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                      </svg>
-                    </button>
+                    <div className="flex items-center justify-center gap-2">
+                      <button
+                        onClick={() => setSelectedOrder(item)}
+                        className="w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-150 text-gray-400 hover:text-blue-600 hover:bg-blue-50"
+                        title="ดูใบกำกับภาษีอย่างย่อ">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                      </button>
+
+                      <button
+                        onClick={() => handleDeleteRow(item.id)}
+                        className="w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-150 text-gray-300 hover:text-red-500 hover:bg-red-50"
+                        title="ลบข้อมูลนี้">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                      </button>
+                    </div>
                   </td>
+                  {/* 👆 --------------------------------------- 👆 */}
                 </tr>
               ))
             )}
@@ -171,6 +188,14 @@ const OrdersTable = ({
           )}
         </div>
       )}
+
+      {/* 👇 แทรก Component ใบเสร็จไว้ล่างสุด 👇 */}
+      <ReceiptModal 
+        isOpen={!!selectedOrder} 
+        onClose={() => setSelectedOrder(null)} 
+        order={selectedOrder} 
+      />
+
     </div>
   );
 };
