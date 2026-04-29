@@ -10,15 +10,19 @@ export default function FileUpload() {
 
     setUploading(true);
 
+    // 💡 ดึงค่าตัวแปรจากไฟล์ .env
+    const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+    const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
+
     // เตรียมข้อมูลส่งเข้า Cloudinary
     const formData = new FormData();
     formData.append("file", file);
-    formData.append("upload_preset", "shopee_receipts"); // ⚠️ เปลี่ยนตรงนี้ให้ตรงกับชื่อที่น้องตั้งเมื่อกี้!
+    formData.append("upload_preset", uploadPreset); // ใช้ตัวแปรแทนการระบุชื่อตรงๆ
 
     try {
-      // ยิง API ไปที่ Cloudinary ของน้อง (dr095z5zj)
+      // 💡 ใช้เครื่องหมาย Backtick ( ` ) เพื่อแทรกตัวแปร cloudName เข้าไปในลิงก์
       const response = await fetch(
-        "https://api.cloudinary.com/v1_1/dr095z5zj/image/upload",
+        `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
         {
           method: "POST",
           body: formData,

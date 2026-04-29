@@ -23,15 +23,22 @@ export default function ReceiptModal({ isOpen, onClose, order }) {
     if (!file) return;
 
     setUploading(true);
+
+    // 💡 ดึงค่าตัวแปรจากไฟล์ .env
+    const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+    const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
+
     const formData = new FormData();
     formData.append("file", file);
-    formData.append("upload_preset", "shopee_receipts");
+    formData.append("upload_preset", uploadPreset); // ใช้ตัวแปร
 
     try {
+      // 💡 ใช้เครื่องหมาย Backtick ( ` ) แทรกตัวแปร cloudName
       const response = await fetch(
-        "https://api.cloudinary.com/v1_1/dr095z5zj/image/upload",
+        `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
         { method: "POST", body: formData }
       );
+      
       const data = await response.json();
       const imageUrl = data.secure_url;
 
